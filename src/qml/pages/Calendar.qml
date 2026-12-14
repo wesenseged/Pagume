@@ -22,6 +22,7 @@ Kirigami.ScrollablePage {
 
     property date today: new Date()
     property var ethToday: EthCal.toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate())
+    property string addisAbabaTime: formatAddisAbabaTime(new Date())
 
     property int currentEthYear: ethToday.year
     property int currentEthMonth: ethToday.month
@@ -37,6 +38,24 @@ Kirigami.ScrollablePage {
         id: appSettings
         property bool savedIsAmharic: true
         property bool fastIsOn: false
+    }
+
+    // Addis Ababa uses UTC+03:00 year-round. The UTC getters below keep the
+    // displayed time independent of the computer's local timezone.
+    function formatAddisAbabaTime(date) {
+        const addisDate = new Date(date.getTime() + 3 * 60 * 60 * 1000);
+        const rawHours = addisDate.getUTCHours();
+        const minutes = String(addisDate.getUTCMinutes()).padStart(2, "0");
+        const seconds = String(addisDate.getUTCSeconds()).padStart(2, "0");
+
+        return String(rawHours).padStart(2, "0") + ":" + minutes + ":" + seconds;
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: calendarPage.addisAbabaTime = calendarPage.formatAddisAbabaTime(new Date())
     }
 
     ListModel {
@@ -181,6 +200,14 @@ Kirigami.ScrollablePage {
         Kirigami.Heading {
             text: (calendarPage.currentEthMonth >= 1 && calendarPage.currentEthMonth <= EthCal.months.length) ? EthCal.months[calendarPage.currentEthMonth - 1] : ""
             font.pointSize: calendarPage.mobileLayout ? 24 : 36
+            horizontalAlignment: Text.AlignHCenter
+            Layout.alignment: Qt.AlignHCenter
+        }
+
+        Controls.Label {
+            text: qsTr("Addis Ababa · ") + calendarPage.addisAbabaTime
+            font.pointSize: calendarPage.mobileLayout ? 12 : 14
+            opacity: 0.75
             horizontalAlignment: Text.AlignHCenter
             Layout.alignment: Qt.AlignHCenter
         }
