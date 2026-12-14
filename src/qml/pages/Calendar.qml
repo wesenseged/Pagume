@@ -38,7 +38,10 @@ Kirigami.ScrollablePage {
         id: appSettings
         property bool savedIsAmharic: true
         property bool fastIsOn: false
+        property bool timeIs24Hour: true
     }
+
+    property bool is24Hour: appSettings.timeIs24Hour
 
     // Addis Ababa uses UTC+03:00 year-round. The UTC getters below keep the
     // displayed time independent of the computer's local timezone.
@@ -48,7 +51,12 @@ Kirigami.ScrollablePage {
         const minutes = String(addisDate.getUTCMinutes()).padStart(2, "0");
         const seconds = String(addisDate.getUTCSeconds()).padStart(2, "0");
 
-        return String(rawHours).padStart(2, "0") + ":" + minutes + ":" + seconds;
+        if (calendarPage.is24Hour)
+            return String(rawHours).padStart(2, "0") + ":" + minutes + ":" + seconds;
+
+        const hours = rawHours % 12 || 12;
+        const period = rawHours < 12 ? "ጥዋት" : "ከሰዓት";
+        return hours + ":" + minutes + " " + period;
     }
 
     Timer {
@@ -210,6 +218,47 @@ Kirigami.ScrollablePage {
             opacity: 0.75
             horizontalAlignment: Text.AlignHCenter
             Layout.alignment: Qt.AlignHCenter
+        }
+
+        RowLayout {
+            spacing: 0
+            Layout.alignment: Qt.AlignHCenter
+
+            Rectangle {
+                implicitWidth: 42
+                implicitHeight: 28
+                border.color: "#7e54ff"
+                color: calendarPage.is24Hour ? "#7e54ff" : Kirigami.Theme.backgroundColor
+
+                Controls.Label {
+                    anchors.centerIn: parent
+                    text: "24"
+                    color: Kirigami.Theme.textColor
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: appSettings.timeIs24Hour = true
+                }
+            }
+
+            Rectangle {
+                implicitWidth: 42
+                implicitHeight: 28
+                border.color: "#7e54ff"
+                color: !calendarPage.is24Hour ? "#7e54ff" : Kirigami.Theme.backgroundColor
+
+                Controls.Label {
+                    anchors.centerIn: parent
+                    text: "12"
+                    color: Kirigami.Theme.textColor
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: appSettings.timeIs24Hour = false
+                }
+            }
         }
 
         // Toggle switch
