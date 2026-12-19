@@ -1,4 +1,6 @@
-<p align="center"><img width="128" src="https://wesen.vercel.app/assets/calendar-0NWxBfhW.png">
+<p align="center">
+  <img width="128" src="data/icons/hicolor/512x512/apps/io.github.wesenseged.Pagume.png" alt="Pagume icon">
+</p>
 <h1 align="center">Pagume</h1>
 
 
